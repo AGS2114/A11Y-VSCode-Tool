@@ -1,0 +1,231 @@
+{
+  "name": "comp3003-a11y-assistant",
+  "displayName": "Accessibility Assistant",
+  "version": "0.0.1",
+  "description": "VS Code extension to check WCAG accessibility in TSX/JSX/HTML/CSS files",
+  "main": "./out/extension.js",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.5.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/vscode": "^1.80.0",
+    "esbuild": "^0.25.12",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.2.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "a11y.enable",
+        "title": "A11y: Enable Accessibility Assistant"
+      },
+      {
+        "command": "a11y.disable",
+        "title": "A11y: Disable Accessibility Assistant"
+      },
+      {
+        "command": "a11y.toggle",
+        "title": "A11y: Toggle Accessibility Assistant"
+      },
+      {
+        "command": "a11y.checkCurrentFile",
+        "title": "A11y: Check Current File"
+      },
+      {
+        "command": "a11y.checkAllFiles",
+        "title": "A11y: Check All Files"
+      },
+      {
+        "command": "a11y.fixAllInFile",
+        "title": "A11y: [Fix All Issues in File]"
+      },
+      {
+        "command": "a11y.showStatistics",
+        "title": "A11y: Show Statistics Dashboard"
+      },
+      {
+        "command": "a11y.openSettings",
+        "title": "A11y: Open Settings"
+      },
+      {
+        "command": "a11y.exportReport",
+        "title": "A11y: Export Accessibility Report"
+      },
+      {
+        "command": "a11y.toggleVisuals",
+        "title": "A11y: Toggle Visual Overlays"
+      },
+      {
+        "command": "a11y.showQuickPick",
+        "title": "A11y: Show Quick Actions"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "a11y.toggle",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "a11y.checkCurrentFile",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "a11y.showStatistics",
+        "key": "ctrl+shift+s",
+        "mac": "cmd+shift+s",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "a11y.openSettings",
+        "key": "ctrl+shift+e",
+        "mac": "cmd+shift+e",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Accessibility Assistant",
+      "properties": {
+        "a11yAssistant.checkedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "a11y-test-app/app/components/CardGrid/CardGrid.tsx",
+            "a11y-test-app/app/components/CardGrid/CardGrid.css",
+            "a11y-test-app/app/components/ContactForm/ContactForm.css",
+            "a11y-test-app/app/components/ContactForm/ContactForm.tsx",
+            "a11y-test-app/app/components/DataTable/DataTable.tsx",
+            "a11y-test-app/app/components/DataTable/DataTable.css",
+            "a11y-test-app/app/components/Hero/Hero.tsx",
+            "a11y-test-app/app/components/Hero/Hero.css",
+            "a11y-test-app/app/components/Navigation/Navigation.tsx",
+            "a11y-test-app/app/components/Navigation/Navigation.css",
+            "a11y-test-app/app/components/LiveFeed/LiveFeed.tsx",
+            "a11y-test-app/app/components/LiveFeed/LiveFeed.css",
+            "a11y-test-app/app/components/MediaPlayer/MediaPlayer.tsx",
+            "a11y-test-app/app/components/MediaPlayer/MediaPlayer.css",
+            "a11y-test-app/app/components/PricingComp/PricingComp.tsx",
+            "a11y-test-app/app/components/PricingComp/PricingComp.css",
+            "a11y-test-app/app/components/SettingsPanel/SettingsPanel.tsx",
+            "a11y-test-app/app/components/SettingsPanel/SettingsPanel.css"
+          ],
+          "description": "Relative paths (from workspace root) of the files to analyse. Leave empty to check all supported files in the workspace."
+        },
+        "a11yAssistant.enabledRules": {
+          "type": "array",
+          "default": [
+            "missingAlt",
+            "unlabelledInput",
+            "missingRole",
+            "lowContrast",
+            "missingLinkText",
+            "emptyButton",
+            "missingTableHeaders",
+            "invalidAriaAttribute",
+            "duplicateId",
+            "missingFormLabel",
+            "missingAutocomplete",
+            "poorHeadingHierarchy",
+            "missingLangAttribute",
+            "missingSkipLink",
+            "nonSemanticContainer",
+            "missingMainLandmark",
+            "multipleMainLandmarks",
+            "listItemOutsideList",
+            "missingNavLandmark",
+            "submitButtonOutsideForm",
+            "anchorWithoutHref",
+            "positiveTabindex",
+            "missingFocusIndicator",
+            "videoWithoutCaptions",
+            "redundantAriaRole",
+            "missingAriaExpanded",
+            "missingPageTitle",
+            "emptyHeading",
+            "headingUsedForStyling",
+            "csscolorContrast",
+            "cssFocusVisible",
+            "cssReducedMotion",
+            "cssTextSpacing"
+          ],
+          "description": "List of accessibility rules to check (includes CSS-specific rules)"
+        },
+        "a11yAssistant.severityOverrides": {
+          "type": "object",
+          "default": {},
+          "description": "Override severity levels for specific rules (e.g., {'missingAlt': 'error'})"
+        },
+        "a11yAssistant.maxDiagnosticsPerFile": {
+          "type": "number",
+          "default": 500,
+          "description": "Maximum number of diagnostics to show per file"
+        },
+        "a11yAssistant.checkPerformance": {
+          "type": "boolean",
+          "default": false,
+          "description": "Log performance metrics for accessibility checks"
+        },
+        "a11yAssistant.showVisualOverlays": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show visual highlighting for accessibility issues in editor"
+        },
+        "a11yAssistant.autoCheckOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically check files when saved"
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "a11y.enable"
+        },
+        {
+          "command": "a11y.disable"
+        },
+        {
+          "command": "a11y.toggle"
+        },
+        {
+          "command": "a11y.checkCurrentFile"
+        },
+        {
+          "command": "a11y.checkAllFiles"
+        },
+        {
+          "command": "a11y.fixAllInFile"
+        },
+        {
+          "command": "a11y.showStatistics"
+        },
+        {
+          "command": "a11y.openSettings"
+        },
+        {
+          "command": "a11y.exportReport"
+        },
+        {
+          "command": "a11y.toggleVisuals"
+        },
+        {
+          "command": "a11y.showQuickPick"
+        }
+      ]
+    }
+  }
+}

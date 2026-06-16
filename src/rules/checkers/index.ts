@@ -1,0 +1,32 @@
+// === Checkers Index - Exports all checker functions === //
+
+export { checkMissingAlt } from "./missingAlt";
+export { checkUnlabelledInput } from "./unlabelledInput";
+export { checkMissingRole } from "./missingRole";
+export { checkLowContrast } from "./lowContrast";
+export { checkLowContrastCSS } from "./lowContrastCSS";
+export { checkMissingLinkText } from "./missingLinkText";
+export { checkEmptyButton } from "./emptyButton";
+export { checkMissingTableHeaders } from "./missingTableHeaders";
+export { checkInvalidAriaAttribute } from "./invalidAriaAttribute";
+export { checkMissingFormLabel } from "./missingFormLabel";
+export { checkNonSemanticContainer } from "./nonSemanticContainer";
+export { checkMissingMainLandmark } from "./checkMissingMainLandmark";
+export { checkMultipleMainLandmarks } from "./checkMultipleMainLandmarks";
+export { checkDuplicateIds } from "./duplicateIds";
+export { checkHeadingHierarchy } from "./headingHierarchy";
+export { checkMissingLangAttribute } from "./missingLangAttribute";
+export { checkMissingSkipLink } from "./missingSkipLink";
+export { checkListItemOutsideList } from "./listItemOutsideList";
+export { checkMissingNavLandmark } from "./missingNavLandmark";
+export { checkSubmitButtonOutsideForm } from "./submitButtonOutsideForm";
+export { checkAnchorWithoutHref } from "./anchorWithoutHref";
+export { checkPositiveTabindex } from "./positiveTabindex";
+export { checkMissingFocusIndicator } from "./missingFocusIndicator";
+export { checkVideoWithoutCaptions } from "./videoWithoutCaptions";
+export { checkRedundantAriaRole } from "./redundantAriaRole";
+export { checkMissingAriaExpanded } from "./missingAriaExpanded";
+export { checkMissingPageTitle } from "./missingPageTitle";
+export { checkEmptyHeading } from "./emptyHeading";
+export { checkHeadingUsedForStyling } from "./headingUsedForStyling";
+export { checkMissingAutocomplete } from "./missingAutocomplete";

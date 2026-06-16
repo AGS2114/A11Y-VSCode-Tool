@@ -1,0 +1,31 @@
+// === Checkers Index - Exports all fixer functions === //
+
+export { createAltTextActions } from "./missingAltFixer";
+export { createInputLabelActions } from "./unlabelledInputFixer";
+export { createRoleActions } from "./missingRoleFixer";
+export { createLinkTextActions } from "./missingLinkTextFixer";
+export { createButtonTextActions } from "./emptyButtonFixer";
+export { createMissingAutocompleteActions } from "./missingAutocompleteFixer";
+export { createUniqueIdAction } from "./duplicateIdFixer";
+export { createSemanticHtmlActions } from "./nonSemanticContainerFixer";
+export { createMissingMainLandmarkActions } from "./missingMainLandmarkFixer";
+export { createMultipleMainLandmarksActions } from "./multipleMainLandmarksFixer";
+export { createTableHeaderActions } from "./missingTableHeadersFixer";
+export { createFormLabelActions } from "./missingFormLabelFixer";
+export { createSkipLinkActions } from "./missingSkipLinkFixer";
+export { createHeadingHierarchyActions } from "./poorHeadingHierarchyFixer";
+export { createLangAttributeActions } from "./missingLangAttributeFixer";
+export { createContrastActions } from "./lowContrastFixer";
+export { createInvalidAriaActions } from "./invalidAriaFixer";
+export { createListItemActions } from "./listItemOutsideListFixer";
+export { createSubmitButtonActions } from "./submitButtonOutsideFormFixer";
+export { createAnchorToButtonActions } from "./anchorWithoutHrefFixer";
+export { createTabindexAction } from "./positiveTabindexFixer";
+export { createVideoCaptionsActions } from "./videoWithoutCaptionsFixer";
+export { createRemoveRedundantRoleAction } from "./redundantAriaRoleFixer";
+export { createAriaExpandedActions } from "./missingAriaExpandedFixer";
+export { createPageTitleActions } from "./missingPageTitleFixer";
+export { createEmptyHeadingAction } from "./emptyHeadingFixer";
+export { createHeadingUsedForStylingActions } from "./headingUsedForStylingFixer";
+export { createNavLandmarkActions } from "./missingNavLandmarkFixer";
+export { createFocusIndicatorActions } from "./missingFocusIndicatorFixer";

@@ -1,0 +1,107 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.checkMissingNavLandmark = checkMissingNavLandmark;
+const vscode = __importStar(require("vscode"));
+const diagnosticsMessages_1 = require("../../diagnosticsMessages");
+function checkMissingNavLandmark(lines, lineIndex, options) {
+    const diagnostics = [];
+    const line = lines[lineIndex];
+    const containerRegex = /<(div|section|header|footer|aside|ul)\b/gi;
+    let match;
+    while ((match = containerRegex.exec(line)) !== null) {
+        const elementType = match[1].toLowerCase();
+        const elementStartLine = lineIndex;
+        const elementStartCol = match.index;
+        const elementLine = line.substring(elementStartCol);
+        const elementOpenTagEnd = elementLine.indexOf(">");
+        if (elementOpenTagEnd !== -1) {
+            const elementOpenTag = elementLine.substring(0, elementOpenTagEnd + 1);
+            if (/role\s*=\s*["']navigation["']/i.test(elementOpenTag)) {
+                continue;
+            }
+        }
+        let insideNav = false;
+        for (let i = Math.max(0, lineIndex - 10); i < lineIndex; i++) {
+            if (/<nav\b/i.test(lines[i])) {
+                insideNav = true;
+                break;
+            }
+        }
+        if (insideNav) {
+            continue;
+        }
+        const closingTagPattern = new RegExp(`</${elementType}>`, "i");
+        let elementEndLine = lineIndex;
+        let elementEndCol = line.length;
+        let linkCount = 0;
+        let hasNavClass = false;
+        if (/\b(?:className|class)\s*=\s*["'][^"']*\b(nav|menu|navigation)\b/i.test(line)) {
+            hasNavClass = true;
+        }
+        for (let i = lineIndex; i < Math.min(lines.length, lineIndex + 50); i++) {
+            const currentLine = lines[i];
+            if (/<a\b[^>]*href/i.test(currentLine)) {
+                linkCount++;
+            }
+            const closingMatch = currentLine.match(closingTagPattern);
+            if (closingMatch && i > lineIndex) {
+                elementEndLine = i;
+                elementEndCol = closingMatch.index + closingMatch[0].length;
+                break;
+            }
+        }
+        const isNavigation = linkCount >= 3 ||
+            (linkCount >= 2 && hasNavClass) ||
+            (linkCount >= 2 &&
+                (elementType === "header" ||
+                    elementType === "footer" ||
+                    elementType === "aside"));
+        if (isNavigation) {
+            const range = new vscode.Range(elementStartLine, elementStartCol, elementEndLine, elementEndCol);
+            const item = diagnosticsMessages_1.diagnosticsMessages["missingNavLandmark"];
+            const severity = options.severityOverrides?.["missingNavLandmark"] ??
+                vscode.DiagnosticSeverity.Warning;
+            const diagnostic = new vscode.Diagnostic(range, item.message, severity);
+            diagnostic.source = "A11y Assistant";
+            diagnostic.code = item.criterion;
+            if (severity === vscode.DiagnosticSeverity.Error) {
+                diagnostic.tags = [vscode.DiagnosticTag.Unnecessary];
+            }
+            diagnostics.push(diagnostic);
+        }
+    }
+    return diagnostics;
+}
